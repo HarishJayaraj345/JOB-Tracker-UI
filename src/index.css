@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+/* Kanban drag-over highlight */
+.kanban-col.drag-over {
+  @apply ring-2 ring-brand ring-offset-2;
+}
+
+/* Card drag ghost */
+.job-card[draggable="true"] {
+  cursor: grab;
+}
+.job-card[draggable="true"]:active {
+  cursor: grabbing;
+  opacity: 0.6;
+}
+
+/* Status badge colours */
+.badge-APPLIED    { @apply bg-blue-100 text-blue-700; }
+.badge-INTERVIEW  { @apply bg-yellow-100 text-yellow-700; }
+.badge-OFFER      { @apply bg-green-100 text-green-700; }
+.badge-REJECTED   { @apply bg-red-100 text-red-700; }
+.badge-WITHDRAWN  { @apply bg-gray-100 text-gray-600; }
