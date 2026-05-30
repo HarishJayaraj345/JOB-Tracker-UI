@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import api from '../api/axios'
+import { getDemoJobById } from '../demo/demoData'
 
 const STATUSES = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'WITHDRAWN']
 const LOCATIONS = ['Remote', 'Hybrid', 'On-site', 'Other']
@@ -18,10 +19,11 @@ const empty = {
   followUpDate: '',
 }
 
-export default function JobFormPage() {
+export default function JobFormPage({ demoMode = false }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const isEdit = !!id
+  const basePath = demoMode ? '/demo' : ''
 
   const [form, setForm] = useState(empty)
   const [loading, setLoading] = useState(false)
@@ -30,6 +32,26 @@ export default function JobFormPage() {
 
   useEffect(() => {
     if (!isEdit) return
+    if (demoMode) {
+      const job = getDemoJobById(id)
+      if (!job) {
+        navigate(`${basePath}/dashboard`, { replace: true })
+        return
+      }
+      setForm({
+        company: job.company || '',
+        role: job.role || '',
+        jobUrl: job.jobUrl || '',
+        appliedDate: job.appliedDate || '',
+        status: job.status || 'APPLIED',
+        notes: job.notes || '',
+        salary: job.salary || '',
+        location: job.location || '',
+        followUpDate: job.followUpDate || '',
+      })
+      setFetching(false)
+      return
+    }
 
     api.get(`/jobs/${id}`)
       .then((response) => {
@@ -48,7 +70,7 @@ export default function JobFormPage() {
       })
       .catch(() => navigate('/dashboard'))
       .finally(() => setFetching(false))
-  }, [id, isEdit, navigate])
+  }, [basePath, demoMode, id, isEdit, navigate])
 
   const set = (key) => (e) => setForm((current) => ({ ...current, [key]: e.target.value }))
 
@@ -62,6 +84,10 @@ export default function JobFormPage() {
     )
 
     try {
+      if (demoMode) {
+        navigate(`${basePath}/dashboard`)
+        return
+      }
       if (isEdit) {
         await api.put(`/jobs/${id}`, body)
       } else {
@@ -77,14 +103,14 @@ export default function JobFormPage() {
 
   if (fetching) return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="text-center py-20 text-gray-400">Loading...</div>
     </div>
   )
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">
@@ -94,6 +120,12 @@ export default function JobFormPage() {
             {isEdit ? 'Update the details below' : 'Track a new job you applied to'}
           </p>
         </div>
+
+        {demoMode && (
+          <div className="bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-3 text-sm mb-5">
+            Demo mode is using sample data. You can explore this page, but changes are not saved.
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 text-red-700 border border-red-100 rounded-lg px-4 py-3 text-sm mb-5">
@@ -211,7 +243,7 @@ export default function JobFormPage() {
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate(`${basePath}/dashboard`)}
               className="px-5 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel

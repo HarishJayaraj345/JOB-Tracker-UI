@@ -2,13 +2,16 @@ import { useNavigate } from 'react-router-dom'
 import StatusBadge from './StatusBadge'
 import api from '../api/axios'
 
-export default function JobCard({ job, onDelete, draggable = false }) {
+export default function JobCard({ job, onDelete, draggable = false, demoMode = false }) {
   const navigate = useNavigate()
+  const basePath = demoMode ? '/demo' : ''
 
   const handleDelete = async (e) => {
     e.stopPropagation()
     if (!confirm(`Delete application for ${job.role} at ${job.company}?`)) return
-    await api.delete(`/jobs/${job.id}`)
+    if (!demoMode) {
+      await api.delete(`/jobs/${job.id}`)
+    }
     onDelete?.(job.id)
   }
 
@@ -21,7 +24,7 @@ export default function JobCard({ job, onDelete, draggable = false }) {
       className="bg-white border border-gray-200 rounded-xl p-4 hover:border-brand hover:shadow-sm transition-all cursor-pointer group job-card"
       draggable={draggable}
       onDragStart={draggable ? handleDragStart : undefined}
-      onClick={() => navigate(`/jobs/${job.id}/edit`)}
+      onClick={() => navigate(`${basePath}/jobs/${job.id}/edit`)}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
@@ -45,7 +48,7 @@ export default function JobCard({ job, onDelete, draggable = false }) {
 
       <div className="mt-3 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
         <button
-          onClick={(e) => { e.stopPropagation(); navigate(`/jobs/${job.id}/edit`) }}
+          onClick={(e) => { e.stopPropagation(); navigate(`${basePath}/jobs/${job.id}/edit`) }}
           className="text-xs text-gray-400 hover:text-brand px-2 py-1 rounded hover:bg-brand-light transition-colors"
         >
           Edit

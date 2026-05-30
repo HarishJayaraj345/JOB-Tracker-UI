@@ -22,7 +22,13 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Navigate to="/demo/dashboard" replace />} />
+          <Route path="/demo" element={<Navigate to="/demo/dashboard" replace />} />
+          <Route path="/demo/dashboard" element={<Dashboard demoMode />} />
+          <Route path="/demo/kanban" element={<KanbanPage demoMode />} />
+          <Route path="/demo/stats" element={<StatsPage demoMode />} />
+          <Route path="/demo/jobs/new" element={<JobFormPage demoMode />} />
+          <Route path="/demo/jobs/:id/edit" element={<JobFormPage demoMode />} />
           <Route path="/login"    element={<PublicRoute><LoginPage /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
           <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
@@ -30,6 +36,7 @@ export default function App() {
           <Route path="/stats"     element={<PrivateRoute><StatsPage /></PrivateRoute>} />
           <Route path="/jobs/new"  element={<PrivateRoute><JobFormPage /></PrivateRoute>} />
           <Route path="/jobs/:id/edit" element={<PrivateRoute><JobFormPage /></PrivateRoute>} />
+          <Route path="*" element={<Navigate to="/demo/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import StatCard from '../components/StatCard'
 import api from '../api/axios'
+import { demoRecent, demoStats } from '../demo/demoData'
 
 const BAR_COLOURS = {
   APPLIED: 'bg-blue-400',
@@ -11,13 +12,14 @@ const BAR_COLOURS = {
   WITHDRAWN: 'bg-gray-400',
 }
 
-export default function StatsPage() {
-  const [stats, setStats] = useState(null)
-  const [recent, setRecent] = useState([])
-  const [loading, setLoading] = useState(true)
+export default function StatsPage({ demoMode = false }) {
+  const [stats, setStats] = useState(() => (demoMode ? demoStats : null))
+  const [recent, setRecent] = useState(() => (demoMode ? demoRecent : []))
+  const [loading, setLoading] = useState(!demoMode)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (demoMode) return
     Promise.all([api.get('/jobs/stats'), api.get('/jobs/recent')])
       .then(([statsResponse, recentResponse]) => {
         setStats(statsResponse.data)
@@ -25,18 +27,18 @@ export default function StatsPage() {
       })
       .catch(() => setError('Failed to load stats. Please try again.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [demoMode])
 
   if (loading) return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="text-center py-20 text-gray-400">Loading...</div>
     </div>
   )
 
   if (error) return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="max-w-4xl mx-auto px-4 py-16">
         <div className="bg-red-50 text-red-700 border border-red-100 rounded-lg px-4 py-3 text-sm">
           {error}
@@ -59,7 +61,7 @@ export default function StatsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="max-w-4xl mx-auto px-4 py-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Your Stats</h1>
 

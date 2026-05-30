@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import JobCard from '../components/JobCard'
 import api from '../api/axios'
+import { demoJobs } from '../demo/demoData'
 
 const STATUSES = ['', 'APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'WITHDRAWN']
 
-export default function Dashboard() {
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(true)
+export default function Dashboard({ demoMode = false }) {
+  const [jobs, setJobs] = useState(() => (demoMode ? demoJobs : []))
+  const [loading, setLoading] = useState(!demoMode)
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('')
+  const basePath = demoMode ? '/demo' : ''
 
   const fetchJobs = async () => {
     setLoading(true)
@@ -28,31 +30,47 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
+    if (demoMode) return
     const delay = keyword.trim() ? 400 : 0
     const timer = setTimeout(() => fetchJobs(), delay)
     return () => clearTimeout(timer)
-  }, [keyword, status])
+  }, [demoMode, keyword, status])
 
   const handleDelete = (id) => setJobs((current) => current.filter((job) => job.id !== id))
+  const visibleJobs = demoMode
+    ? jobs.filter((job) => {
+        const matchesKeyword = keyword.trim()
+          ? `${job.company} ${job.role}`.toLowerCase().includes(keyword.trim().toLowerCase())
+          : true
+        const matchesStatus = status ? job.status === status : true
+        return matchesKeyword && matchesStatus
+      })
+    : jobs
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">All Applications</h1>
             <p className="text-sm text-gray-500 mt-0.5">
-              {jobs.length} job{jobs.length !== 1 ? 's' : ''} found
+              {visibleJobs.length} job{visibleJobs.length !== 1 ? 's' : ''} found
             </p>
           </div>
           <Link
-            to="/jobs/new"
+            to={`${basePath}/jobs/new`}
             className="bg-brand text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-brand-dark transition-colors"
           >
             + Add Job
           </Link>
         </div>
+
+        {demoMode && (
+          <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-sm">
+            Public demo mode is enabled. Visitors can open every page without signing in, and sample data is used for showcase only.
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <input
@@ -77,18 +95,18 @@ export default function Dashboard() {
 
         {loading ? (
           <div className="text-center py-16 text-gray-400">Loading...</div>
-        ) : jobs.length === 0 ? (
+        ) : visibleJobs.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-sm font-medium uppercase tracking-[0.3em] text-gray-400 mb-3">Empty</div>
             <p className="text-gray-500">No applications yet.</p>
-            <Link to="/jobs/new" className="text-brand hover:underline text-sm mt-2 inline-block">
+            <Link to={`${basePath}/jobs/new`} className="text-brand hover:underline text-sm mt-2 inline-block">
               Add your first one -&gt;
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} onDelete={handleDelete} />
+            {visibleJobs.map((job) => (
+              <JobCard key={job.id} job={job} onDelete={handleDelete} demoMode={demoMode} />
             ))}
           </div>
         )}

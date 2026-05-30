@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import JobCard from '../components/JobCard'
 import api from '../api/axios'
+import { demoJobs } from '../demo/demoData'
 
 const COLUMNS = [
   { status: 'APPLIED',   label: 'Applied',   colour: 'border-blue-400',   bg: 'bg-blue-50' },
@@ -11,14 +12,15 @@ const COLUMNS = [
   { status: 'WITHDRAWN', label: 'Withdrawn',  colour: 'border-gray-400',   bg: 'bg-gray-50' },
 ]
 
-export default function KanbanPage() {
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(true)
+export default function KanbanPage({ demoMode = false }) {
+  const [jobs, setJobs] = useState(() => (demoMode ? demoJobs : []))
+  const [loading, setLoading] = useState(!demoMode)
   const [draggingOver, setDraggingOver] = useState(null)
 
   useEffect(() => {
+    if (demoMode) return
     api.get('/jobs').then(r => setJobs(r.data)).finally(() => setLoading(false))
-  }, [])
+  }, [demoMode])
 
   const jobsByStatus = (status) => jobs.filter(j => j.status === status)
 
@@ -33,7 +35,9 @@ export default function KanbanPage() {
     setJobs(prev => prev.map(j => j.id === jobId ? { ...j, status: targetStatus } : j))
 
     try {
-      await api.patch(`/jobs/${jobId}/status`, { status: targetStatus })
+      if (!demoMode) {
+        await api.patch(`/jobs/${jobId}/status`, { status: targetStatus })
+      }
     } catch {
       // Revert on failure
       setJobs(prev => prev.map(j => j.id === jobId ? { ...j, status: job.status } : j))
@@ -44,14 +48,14 @@ export default function KanbanPage() {
 
   if (loading) return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="text-center py-20 text-gray-400">Loading...</div>
     </div>
   )
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar demoMode={demoMode} />
       <div className="max-w-[1400px] mx-auto px-4 py-6">
 
         <div className="mb-6">
@@ -85,6 +89,7 @@ export default function KanbanPage() {
                     job={job}
                     onDelete={handleDelete}
                     draggable={true}
+                    demoMode={demoMode}
                   />
                 ))}
                 {jobsByStatus(col.status).length === 0 && (
